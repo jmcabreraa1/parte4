@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: Servicio de Preprocesamiento de Consultas Médicas
+  version: 1.0.0
+paths:
+  /api/v1/consultas/preprocesar:
+    post:
+      summary: Preprocesa una consulta médica
+      operationId: preprocesarConsulta
+      tags:
+        - Preprocesamiento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultaRequest'
+      responses:
+        '200':
+          description: Resultado del preprocesamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '400':
+          description: Error de validación Pydantic
+        '500':
+          description: Error inesperado
+components:
+  schemas:
+    ConsultaRequest:
+      type: object
+      required:
+        - texto
+      properties:
+        texto:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        idioma:
+          type: string
+          enum:
+            - es
+            - en
+          default: es
+        fuente:
+          type: string
+          maxLength: 64
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+    ConsultaResponse:
+      type: object
+      required:
+        - request_id
+        - cache_hit
+        - procesamiento_ms
+        - memoria_mb
+        - normalizacion
+        - tokens
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        cache_hit:
+          type: boolean
+        procesamiento_ms:
+          type: number
+          format: float
+        memoria_mb:
+          type: number
+          format: float
+        normalizacion:
+          $ref: '#/components/schemas/Normalizacion'
+        tokens:
+          type: array
+          items:
+            $ref: '#/components/schemas/Token'
+        advertencias:
+          type: array
+          items:
+            type: string
+    Normalizacion:
+      type: object
+      properties:
+        lowercased:
+          type: string
+        sin_tildes:
+          type: string
+        sin_puntuacion:
+          type: string
+    Token:
+      type: object
+      properties:
+        texto:
+          type: string
+        lemma:
+          type: string
+        pos:
+          type: string
+        dep:
+          type: string
+        inicio:
+          type: integer
+        fin:
+          type: integer
+        es_stopword:
+          type: boolean
+
